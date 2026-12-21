@@ -25,6 +25,8 @@ func (s *Server) setupRoutes() {
 	})
 
 	s.router.Get("/login", s.loginHandler)
+	s.router.Get("/shared/note/{id}", s.sharedNoteHandler)
+	s.router.NotFound(s.notFoundHandler)
 	s.router.Post("/request-token", auth.RequestTokenHandler(s.sessionManager, s.verification, s.skipVerification, s.defaultUser, tokenLimiter))
 	s.router.Post("/verify-token", auth.VerifyTokenHandler(s.sessionManager, s.verification, s.skipVerification))
 

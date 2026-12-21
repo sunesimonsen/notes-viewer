@@ -4,8 +4,10 @@ import (
 	"log"
 	"net/http"
 	"net/url"
+	"slices"
 	"strings"
 
+	"github.com/a-h/templ"
 	"github.com/go-chi/chi/v5"
 	"github.com/sunesimonsen/notes-viewer/notes"
 	"github.com/sunesimonsen/notes-viewer/templates"
@@ -13,6 +15,15 @@ import (
 )
 
 const searchPageSize = 30
+
+// sharedTag is the tag a note must carry to be readable on the public share
+// routes without authentication.
+const sharedTag = "shared"
+
+// entryHasTag reports whether the entry carries the given tag.
+func entryHasTag(entry notes.Entry, tag string) bool {
+	return slices.Contains(entry.Tags, tag)
+}
 
 // searchEntries consumes the store's cursor pagination and returns the complete
 // set of matching entries. Results should not silently omit notes just because
@@ -46,11 +57,8 @@ func entriesForTag(entries []notes.Entry, tag string) []notes.Entry {
 
 	matched := make([]notes.Entry, 0)
 	for _, entry := range entries {
-		for _, entryTag := range entry.Tags {
-			if strings.TrimSpace(entryTag) == tag {
-				matched = append(matched, entry)
-				break
-			}
+		if entryHasTag(entry, tag) {
+			matched = append(matched, entry)
 		}
 	}
 	return matched
@@ -106,7 +114,7 @@ func (s *Server) inboxHandler(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	http.NotFound(w, r)
+	s.notFoundHandler(w, r)
 }
 
 func (s *Server) tagHandler(w http.ResponseWriter, r *http.Request) {
@@ -118,7 +126,7 @@ func (s *Server) tagHandler(w http.ResponseWriter, r *http.Request) {
 
 	tag := strings.TrimSpace(chi.URLParam(r, "tag"))
 	if tag == "" {
-		http.NotFound(w, r)
+		s.notFoundHandler(w, r)
 		return
 	}
 
@@ -135,4 +143,21 @@ func (s *Server) tagHandler(w http.ResponseWriter, r *http.Request) {
 		templates.TagDocument(tag, entriesForTag(entries, tag), r.URL.Path),
 	)
 	renderComponent(w, r, component)
+}
+
+// notFoundHandler renders the styled 404 page. It is used both by handlers
+// and by chi for requests that do not match any route.
+func (s *Server) notFoundHandler(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "text/html")
+	w.WriteHeader(http.StatusNotFound)
+
+	var component templ.Component = templates.NotFoundPage()
+	if r.Header.Get("HX-Request") == "true" {
+		// Partial requests swap fragments, so only render the content.
+		component = templates.NotFoundContent()
+	}
+
+	if err := component.Render(r.Context(), w); err != nil {
+		log.Println(err)
+	}
 }
