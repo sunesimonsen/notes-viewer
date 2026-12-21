@@ -1,0 +1,12 @@
+package templates
+
+// SharedLayout renders a note for unauthenticated visitors on the public share
+// routes. It deliberately omits the navigation header and search dialog, since
+// both depend on an authenticated session.
+templ SharedLayout(part templ.Component) {
+  @Page("Notes viewer") {
+    <main class="note">
+      @part
+    </main>
+  }
+}

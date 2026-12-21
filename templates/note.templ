@@ -2,12 +2,20 @@ package templates
 
 import "github.com/sunesimonsen/notes-viewer/notes"
 
-templ NoteHeader(entry notes.Entry) {
+templ NoteHeader(entry notes.Entry, showSharedLink bool) {
   <hgroup>
     <h1>{noteTitle(entry)}</h1>
     if !entry.Timestamp.IsZero() {
       <p class="note-metadata">
         <time class="note-date" datetime={entry.Timestamp.Format("2006-01-02T15:04:05Z07:00")}>{entry.Timestamp.Format("January 2, 2006")}</time>
+        if showSharedLink && isShared(entry) {
+          <a href={templ.SafeURL(sharedNoteURL(entry))} target="_blank" title="Shared version">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-box-arrow-up-right" viewBox="0 0 16 16">
+              <path fill-rule="evenodd" d="M8.636 3.5a.5.5 0 0 0-.5-.5H1.5A1.5 1.5 0 0 0 0 4.5v10A1.5 1.5 0 0 0 1.5 16h10a1.5 1.5 0 0 0 1.5-1.5V7.864a.5.5 0 0 0-1 0V14.5a.5.5 0 0 1-.5.5h-10a.5.5 0 0 1-.5-.5v-10a.5.5 0 0 1 .5-.5h6.636a.5.5 0 0 0 .5-.5"/>
+              <path fill-rule="evenodd" d="M16 .5a.5.5 0 0 0-.5-.5h-5a.5.5 0 0 0 0 1h3.793L6.146 9.146a.5.5 0 1 0 .708.708L15 1.707V5.5a.5.5 0 0 0 1 0z"/>
+            </svg>
+          </a>
+        }
         <span class="tags">
           if len(entry.Tags) > 0 {
             for _, tag := range entry.Tags {
@@ -26,8 +34,8 @@ templ NoteContent(html []byte) {
   </div>
 }
 
-templ NoteDocument(entry notes.Entry, html []byte, headings []notes.Heading) {
-  @NoteHeader(entry)
+templ NoteDocument(entry notes.Entry, html []byte, headings []notes.Heading, showSharedLink bool) {
+  @NoteHeader(entry, showSharedLink)
   @NoteAside(headings)
   <article id="note-content" role="document" class="note-document">
     @NoteContent(html)
@@ -37,8 +45,8 @@ templ NoteDocument(entry notes.Entry, html []byte, headings []notes.Heading) {
 // NoteBody is the fragment used when a note is loaded without the surrounding
 // page. Keep its order in sync with NoteDocument so the TOC is also directly
 // below the heading on narrow layouts.
-templ NoteBody(entry notes.Entry, html []byte, headings []notes.Heading) {
-  @NoteHeader(entry)
+templ NoteBody(entry notes.Entry, html []byte, headings []notes.Heading, showSharedLink bool) {
+  @NoteHeader(entry, showSharedLink)
   @NoteAside(headings)
   @NoteContent(html)
 }

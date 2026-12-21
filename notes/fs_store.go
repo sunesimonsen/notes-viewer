@@ -69,7 +69,10 @@ func NewEntry(id string) Entry {
 	entry.Timestamp = timestamp
 	entry.Title = strings.ReplaceAll(title, "-", " ")
 	if tags != "" {
-		entry.Tags = strings.Split(tags, "_")
+		entry.Tags = strings.Split(strings.TrimSpace(tags), "_")
+		for i, tag := range entry.Tags {
+			entry.Tags[i] = strings.TrimSpace(tag)
+		}
 	}
 
 	return entry

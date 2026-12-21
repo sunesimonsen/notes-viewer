@@ -146,6 +146,16 @@
     gap: var(--scale-4);
   }
 
+  .not-found {
+    text-align: center;
+  }
+
+  .not-found>h1 {
+    margin-block: 0 var(--scale-4);
+    font-size: calc(var(--base) * pow(var(--phi), var(--heading-step) * 5));
+    color: hsl(var(--accent-hue) var(--accent-saturation) var(--foreground-lightness));
+  }
+
   body>main>hgroup {
     view-transition-name: document-header;
     grid-area: header;
