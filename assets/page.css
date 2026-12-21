@@ -7,7 +7,8 @@
     scrollbar-gutter: stable;
     scroll-behavior: smooth;
     overscroll-behavior: contain;
-    background: hsl(45 30 var(--lightness-2));
+    background: light-dark(hsl(45 30 var(--lightness-2)),
+        hsl(45 10 var(--lightness-2)))
   }
 
   html,
