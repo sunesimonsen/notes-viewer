@@ -53,6 +53,14 @@ func TestEntryIDLinksUseNoteRoute(t *testing.T) {
 	}
 }
 
+func TestSamePageAnchorLinksStayInPlace(t *testing.T) {
+	html := string(mdToHTML([]byte("[jump](#section)")))
+
+	if want := `<a href="#section">jump</a>`; !strings.Contains(html, want) {
+		t.Fatalf("anchor link = %q, want it to contain %q", html, want)
+	}
+}
+
 func TestNewEntry(t *testing.T) {
 	tests := []struct {
 		name string

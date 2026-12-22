@@ -1,6 +1,7 @@
 package notes
 
 import (
+	"bytes"
 	"fmt"
 	"io"
 	"io/fs"
@@ -169,7 +170,9 @@ func mdToDocument(md []byte) RenderedDocument {
 
 		if id, ok := entryIDFromLink(link.Destination); ok {
 			link.Destination = []byte("/note/" + url.PathEscape(id))
-		} else {
+		} else if !bytes.HasPrefix(link.Destination, []byte("#")) {
+			// Anchors to headings within the same note should navigate in place,
+			// so only open non-note, non-anchor links in a new tab.
 			link.AdditionalAttributes = append(link.AdditionalAttributes, `target="_blank"`)
 		}
 
